@@ -428,7 +428,19 @@ window.addEventListener("beforeunload", () => {
     syncOrderToFirestore(lastOrder).catch(() => {});
   }
 });
-</script>
+if (typeof save === "function") {
+  const originalSave = save;
+  save = function (...args) {
+    const result = originalSave.apply(this, args);
+    if (typeof db !== "undefined" && Array.isArray(db.orders) && db.orders.length) {
+      const lastOrder = db.orders[db.orders.length - 1];
+      syncOrderToFirestore(lastOrder).catch((err) => console.error("Sync error:", err));
+    }
+    return result;
+  };
+}
+
+  </script>
 
 </body>
 </html>
