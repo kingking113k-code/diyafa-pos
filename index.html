@@ -455,6 +455,15 @@ if (typeof save === "function") {
     }
   };
 })();
+if (typeof fsDb !== "undefined") {
+  fsDb.collection("orders").doc("test-1").set({
+    id: "test-1",
+    status: "تجربة",
+    total: 50,
+    items: [{ name: "قهوة", qty: 1 }],
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => console.log("TEST_OK")).catch((e) => console.error("TEST_ERR", e));
+}
 
   </script>
 
