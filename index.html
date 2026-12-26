@@ -439,6 +439,22 @@ if (typeof save === "function") {
     return result;
   };
 }
+(function () {
+  const _setItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (key, value) {
+    _setItem(key, value);
+    if (typeof syncOrderToFirestore === "function") {
+      try {
+        const parsed = JSON.parse(value);
+        if (parsed && Array.isArray(parsed.orders) && parsed.orders.length) {
+          syncOrderToFirestore(parsed.orders[parsed.orders.length - 1]).catch(console.error);
+        } else if (Array.isArray(parsed) && key.toLowerCase().includes("order") && parsed.length) {
+          syncOrderToFirestore(parsed[parsed.length - 1]).catch(console.error);
+        }
+      } catch (_) {}
+    }
+  };
+})();
 
   </script>
 
