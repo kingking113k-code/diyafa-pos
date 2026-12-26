@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة المدير — ضيافة</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #1c1f24; color: #f1f5f9; margin: 0; padding: 16px; }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    .status { font-size: 13px; color: #34d399; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: #282c34; border: 1px solid #3f4652; border-radius: 10px; padding: 12px; }
+    .card-head { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 8px; }
+    .items { font-size: 13px; color: #cbd5e1; white-space: pre-line; }
+    .total { margin-top: 8px; color: #fbbf24; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>لوحة متابعة الطلبات (مباشر)</h1>
+  <div id="status" class="status">جاري الاتصال بـ Firestore...</div>
+  <div id="ordersGrid" class="grid"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-48Qlh57pOgFTpLV-8Q_rqMoPrD1NUKM",
+      authDomain: "cafe-pos-be1aa.firebaseapp.com",
+      projectId: "cafe-pos-be1aa",
+      storageBucket: "cafe-pos-be1aa.firebasestorage.app",
+      messagingSenderId: "825141719201",
+      appId: "1:825141719201:web:95414b94db7ff8428140e0",
+      measurementId: "G-WK0ESW9YM2"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const fsDb = firebase.firestore();
+
+    function renderOrders(orders) {
+      const grid = document.getElementById("ordersGrid");
+      if (!orders.length) {
+        grid.innerHTML = "<p>لا توجد طلبات مسجلة في السحابة حتى الآن.</p>";
+        return;
+      }
+      grid.innerHTML = orders.map((o) => {
+        const itemsText = Array.isArray(o.items)
+          ? o.items.map((it) => `${it.name || it.title || "صنف"} × ${it.qty || 1}`).join("\n")
+          : "";
+        return `
+          <div class="card">
+            <div class="card-head">
+              <span>طلب #${o.id}</span>
+              <span>${o.status || "جديد"}</span>
+            </div>
+            <div class="items">${itemsText}</div>
+            <div class="total">الإجمالي: ${o.total ?? 0}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    fsDb.collection("orders")
+      .orderBy("updatedAt", "desc")
+      .onSnapshot(
+        (snapshot) => {
+          document.getElementById("status").textContent = `متصل لحظيًا — عدد الطلبات: ${snapshot.size}`;
+          const orders = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+          renderOrders(orders);
+        },
+        (err) => {
+          document.getElementById("status").textContent = "خطأ في الاتصال: " + err.message;
+        }
+      );
+  </script>
+</body>
+</html>
