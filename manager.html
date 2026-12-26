@@ -62,7 +62,7 @@
     }
 
     fsDb.collection("orders")
-      .orderBy("updatedAt", "desc")
+      
       .onSnapshot(
         (snapshot) => {
           document.getElementById("status").textContent = `متصل لحظيًا — عدد الطلبات: ${snapshot.size}`;
