@@ -397,6 +397,38 @@
     renderItems();
     renderTicket();
     syncFirebase(false);
-  </script>
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyD-48Qlh57pOgFTpLV-8Q_rqMoPrD1NUKM",
+    authDomain: "cafe-pos-be1aa.firebaseapp.com",
+    projectId: "cafe-pos-be1aa",
+    storageBucket: "cafe-pos-be1aa.firebasestorage.app",
+    messagingSenderId: "825141719201",
+    appId: "1:825141719201:web:95414b94db7ff8428140e0",
+    measurementId: "G-WK0ESW9YM2"
+  };
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  const fsDb = firebase.firestore();
+async function syncOrderToFirestore(order) {
+  if (!order || !order.id) return;
+  await fsDb.collection("orders").doc(String(order.id)).set({
+    ...order,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true }); 
+
+window.addEventListener("beforeunload", () => {
+  if (typeof db !== "undefined" && Array.isArray(db.orders) && db.orders.length) {
+    const lastOrder = db.orders[db.orders.length - 1];
+    syncOrderToFirestore(lastOrder).catch(() => {});
+  }
+});
+</script>
+
 </body>
 </html>
